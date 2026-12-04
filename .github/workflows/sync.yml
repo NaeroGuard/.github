@@ -1,0 +1,26 @@
+name: Mirror Repository
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push to counterpart repository
+        env:
+          TOKEN: ${{ secrets.ORG_README_SYNC_TOKEN }}
+        run: |
+          if [ "${{ github.repository }}" == "naeroguard/.github" ]; then
+            TARGET="naeroguard/.github-private"
+          else
+            TARGET="naeroguard/.github"
+          fi
+
+          git push "https://x-access-token:${TOKEN}@github.com/${TARGET}.git" HEAD:main
